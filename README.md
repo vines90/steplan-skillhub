@@ -1,6 +1,19 @@
 # Steplan SkillHub
 
-阶梯计划（Steplan）团队的 AI 技能仓库。每个技能是 `skills/` 下的一个目录，可被 Claude Code 以及兼容 Agent Skills 的工具（openskills 等）直接加载。
+阶梯计划（[Steplan](https://steplan.ai)）团队在自营独立站、内容获客与品牌交付中沉淀的 AI 技能仓库。每个技能是 `skills/` 下的一个目录，可被 Claude Code 以及兼容 Agent Skills 的工具（Cursor、Codex、openskills 等）直接加载。
+
+## 关于阶梯计划（Steplan）
+
+我们是一支扎根**佛山顺德传统制造业一线**的 AI 团队，用 AI 重做外贸。
+
+长在工厂与产业带里，我们不做脱离业务现场的空谈——所有方法与工具都先在自己的外贸盘子里跑通、拿到真实询盘，再沉淀成产品与服务：
+
+- **自营外贸与独立站**：经营自营外贸业务，自建并日常运营多家垂直品类 B2B 外贸独立站。
+- **AI 外贸产品**：把一线验证过的能力做成开箱即用的工具，已上线 **[sohobot](https://sohobot.cc)**（帮你找海外买家、做背调与写开发信的 AI 智能体团队）与 **[Step 1](https://s1.steplan.io)**（一行代码嵌入独立站的免费外贸 AI 客服）。
+- **AI 外贸培训**：面向外贸人与出海团队的实战训练营，把建站、GEO 与客户开发变成可运转的 AI 流水线。
+- **工贸企业 FDE**：以 Forward Deployed Engineer（前线部署工程师）模式深入传统工贸企业，驻场梳理业务流并落地可交付结果的 AI 外贸方案。
+
+> 只带最核心的，去最远的地方。 *Send only what matters.*
 
 ## 技能列表
 
