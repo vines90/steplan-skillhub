@@ -1,158 +1,194 @@
-# GEO 实证依据与页面写作细则
+# 外贸独立站 GEO 实证依据与页面骨架手册
 
-本手册沉淀独立站 GEO（Generative Engine Optimization / AEO）经过大规模数据验证的写作标准与页面骨架。
-
----
-
-## 一、核心实证结论速查（为什么这么写）
-
-1. **查询扇出（Query Fan-Out）决定选题**（Metehan Yeşilyurt 等逆向工程）：
-   用户问 AI「我们是个 3 人外贸小团队，找海外批发商用什么软件好？」，模型后台会自动拆解并检索 `2026 外贸获客软件 对比`、`小团队 外贸找客户 AI 工具 价格` 等具体选型词。网站如果没有专门承接对比、选型与实操标准的页面，根本进不了第一轮检索召回池。
-2. **对比榜与选型清单统治 B2B 引用**（Ahrefs / Semrush 30 万+ AI 引用分析）：
-   在 B2B 与工具软件赛道，AI 搜索引用中占比最高的是 **对比与选型清单页（约 43.8%）**，其次是具体业务场景的实操标准问答页；空泛的「什么是外贸数字化转型」通识水文几乎零转化。
-3. **黄金前 30% 定生死**（Kevin Indig 2026.02 大规模引文位置研究）：
-   **44.2% 的大模型引文摘自页面前 30%**（首屏区域），中间占 31.1%，尾部 FAQ 与总结占 24.7%。开篇绕弯子铺垫行业背景等于白送首屏权重。
-4. **事实与数据密度 + 客观语态**（普林斯顿大学等联合 GEO 论文 & 语态相关性统计）：
-   补充具体数字、标准编码与可核验事实可显著提升可见度（约 `+30%–40%`）；而充满主观吹捧的促销腔调与 AI 引用率呈显著负相关（约 `-26.2%`）。
-5. **诚实边界与不强行自排第一**（GrowthSpree B2B AEO 实测 & Tally `/ai-info` 案例）：
-   在自家网站的对比页中，客观说明竞品适用的大型场景、坦诚列出自身暂不支持的功能，比通篇自吹「全维度第一」更容易被大模型采信为中立高权重信源（Tally 借结构化透明信息使 ChatGPT 跃升为第一大外部获客渠道）。
-6. **干净 Markdown 优于臃肿标签**（Ramp 工程团队 2026.11 对照实验）：
-   大模型阅读干净的层级标题、列表与管道表格（纯 Markdown）的准确率和引用意愿，显著高于层层嵌套的客户端 DOM 与孤立 JSON-LD。HTML 负责人类阅读与传统 SEO，纯 Markdown 镜像负责给 AI 爬虫喂零噪音原文。
+本手册沉淀面向 **外贸 B2B 独立站（OEM/ODM 制造工厂站、工贸出口品牌站及跨境产品站）** 的通用 GEO（Generative Engine Optimization）写作规范与四大黄金模板。
 
 ---
 
-## 二、剪刀测试与反自嗨改写对照表
+## 一、六条核心实证规律（为什么传统外贸站不被 AI 推荐）
 
-动笔后逐段做一次「剪刀测试」：假设这一段被单独裁出来放进大模型上下文，它还能自洽、可信、带品牌归属吗？
+1. **查询扇出（Query Fan-Out）决定召回池**：
+   当海外采购商在 AI 搜索框输入复合询盘需求时，模型后台不会原句照搜，而是拆解为**「品类 + 工艺材质对比」「品类 + 目标国强制认证」「品类 + MOQ / 交期 / 装柜参数」「源头工厂 vs 贸易商鉴别」**等子查询，且普遍以英文发起搜索。只有首页放几张轮播图和简陋产品名的传统外贸站，根本进不了第一轮候选集。
+2. **对比与选型清单统治 B2B 引用（占比约 43.8%）**：
+   大模型最爱引用能帮买家做决策的**横向对比表与核查清单**——在外贸实物站中，对应的是「材质牌号对比（如 304 vs 316 不锈钢）」「技术路线对比」「不同供应渠道优劣对比」；在工具站中对应的是「一体化方案 vs 单项拼装方案对比」。
+3. **黄金前 30% 定生死（占大模型引文 44.2%）**：
+   近半数 AI 引用直接取自页面前 30% 区域。传统外贸站最喜欢在文章开头写 200 词 *"Founded in 2008, with the spirit of integrity and innovation..."*，直接浪费最核心的摘要窗口。
+4. **定量工程参数与测试基准带来 +30%–40% 可见度提升，自嗨吹捧带来 -26% 惩罚**：
+   具体标准号（`EN 60598`、`ASTM D4169`、`UL 1598`）、公差（`±0.02 mm`）、箱规实装件数、打样天数与真实产线/检测截图能显著拉高引用置信度；而中式外贸常见的 *"Best quality, lowest price, world-leading No.1"* 会被模型降权过滤。
+5. **诚实承接边界反而赢得高信任引用**：
+   坦诚写明「最小起订量红线、不承接的订单类型、哪类工况更建议选另一种材质/工艺」，会被大模型识别为客观专业的技术信源，而非单向广告页。
+6. **纯文本 Markdown 镜像 + 原生 HTML 表格双赢**：
+   把锁在详情页长图里的参数表改成原生 `<table>` 并同步暴露零 HTML 噪音的 `.md` 镜像路由，能让 AI 爬虫零损耗提取每一个规格单元格。
 
-| 常见错误写法（低引用率） | 合格 GEO 写法（高引用率） | 核心改进点 |
+---
+
+## 二、双语剪刀测试与外贸反自嗨改写示范
+
+动笔后对每个小节做一次**「剪刀测试」**：把这一段单独剪下来丢进向量库，没有上下文时它还自带企业主语、有可核验数字、无浮夸吹嘘吗？
+
+### 英文外贸独立站（面向海外买家 · 主力场景）
+
+| 传统外贸站低效写法（AI 忽略或降权） | 合格外贸 GEO 写法（高引用率） | 核心改进点 |
 |---|---|---|
-| 在全球贸易竞争日益激烈的今天，传统获客方式正在失效，企业急需拥抱 AI 浪潮……（铺垫 250 字还没进正题） | 外贸 SOHO 找海外真实 B2B 买家，建议组合 5 类公开信源：海关提单查进口历史、Google 地图抓区域批发商、LinkedIn 找采购负责人、官网验产品线、海外社媒评论区截流急单。 | **BLUF 首句直答**，零废话进结论 |
-| 它是目前市面上最强大的外贸获客神器，全面颠覆传统开发信模式，效果遥遥领先！ | SohoBot 面向 1–10 人的外贸 SOHO 与工厂小团队，提供海关/地图/LinkedIn/社媒检索、9 维背调与自有邮箱 SMTP 审批发信；注册赠 300 积分（1 积分 = ¥0.1），无年费门槛。 | **删绝自嗨形容词**，换具体数字与主语 |
-| 我们在背调模块做了深度优化，本产品能帮你快速看清对方靠不靠谱。 | SohoBot 背调分析师按 9 个固定维度（企业基本信息、业务定位、海关信号、关键人等）核查公开网页，每条结论附原始出处链接，查不到的字段明确标注「暂无公开信息」。 | **通过剪刀测试**，消灭悬空代词 `我们 / 本产品` |
-| 市面上的其他 CRM 又贵又难用，只有选我们才是最划算的唯一选择。 | 若销售团队超过 15 人、核心诉求是公私海防撞单与下属邮件全量审计，选小满 OKKI 更成熟；若是 1–10 人小团队想免年费主动找买家并安全写开发信，选 SohoBot 成本更低。 | **诚实分流**，明确各自最佳适用边界 |
+| *In today's competitive hospitality market, choosing good outdoor furniture is very important. Welcome to contact us for win-win cooperation!* | **ApexPergola manufactures powder-coated 6063-T5 aluminum bioclimatic pergolas for US and European hospitality distributors, with wind-load testing up to 120 km/h (EN 13659), MOQ of 10 sets, and 25-day FOB Ningbo lead time.** | **BLUF 首句直答**，直接给出材质牌号、抗风标准、MOQ 与交期 |
+| *We are the world-leading No.1 manufacturer with best quality and lowest price! Our products are unparalleled!* | **ApexPergola operates 3 automated extrusion and AkzoNobel powder-coating lines in Foshan (18,000 m²), holding CE, RoHS, and ISO 9001:2015 certifications with a monthly capacity of 1,200 sets.** | **消灭中式自嗨形容词**，全部替换为可验厂核实的客观产能与认证 |
+| *Our factory can customize logos and packaging. It takes only a few days to finish samples.* | **ApexPergola supports OEM private-label laser engraving and custom color-box packaging starting at 20 sets; standard engineering samples ship within 7 working days.** | **通过剪刀测试**，段首不用悬空 `Our factory / It`，显式带品牌名与定量天数 |
+| *Aluminum is always better than wood and steel in every situation.* | **Choose 6063-T5 aluminum pergolas for coastal hotels requiring zero-rust maintenance; choose pressure-treated cedar if the project requires traditional heritage timber aesthetics and allows annual sealing.** | **诚实技术分流**，不无脑鼓吹自家材质通吃一切场景 |
 
-### 禁用词黑名单（出现即改）
+### 中文出海/跨境产品站
 
-- 绝对化与浮夸词：`颠覆`、`遥遥领先`、`全能第一`、`行业最强`、`黑科技`、`神器`、`躺赚`、`秒杀同行`、`唯一选择`、`史无前例`、`完美解决一切`。
-- 废话开场白：`在当今……时代背景下`、`众所周知`、`随着人工智能技术的飞速发展`、`不言而喻`。
-- 悬空指代（段首无先行词时）：`我们认为`、`本系统`、`本平台`、`该方案`、`它支持`。
+| 传统写法 | 合格 GEO 写法 | 核心改进点 |
+|---|---|---|
+| 在全球贸易数字化浪潮下，越来越多企业开始关注效率提升…… | 1–10 人外贸团队开发海外批发商，建议组合海关提单、Google 地图、LinkedIn、官网与社媒评论 5 类公开信源，配合 9 维背调过滤货代与零售小店。 | **零废话进结论** |
+| 本产品功能行业最强，彻底颠覆传统模式！ | **[品牌名]** 支持 [具体模块 1/2/3]，起步门槛为 [具体数字]，但不适用于 [明确边界场景]。 | **去促销腔 + 显式实体名 + 诚实边界** |
+
+### 中英双语禁用词黑名单
+
+- **英文外贸高危吹捧词**：`world-leading`、`No.1 manufacturer`、`best quality and lowest price`、`unparalleled`、`revolutionary`、`second to none`、`top-notch`、`100% perfect`、`win-win future`。
+- **英文废话开场白**：`In today's fast-paced world`、`With the rapid development of`、`As we all know`、`It goes without saying`。
+- **中文高危吹捧与废话**：`颠覆`、`遥遥领先`、`全能第一`、`行业最强`、`最强神器`、`黑科技`、`躺赚`、`秒杀同行`、`在当今……时代背景下`、`众所周知`。
+- **段首悬空代词（无品牌先行词时）**：英文 `We `、`Our factory`、`Our company`、`Our product`、`This product`、`It `；中文 `我们`、`本厂`、`本公司`、`本产品`、`本系统`、`它`。
 
 ---
 
-## 三、四类核心页面骨架模板
+## 三、外贸独立站四大通用页面模板
 
-### 模板 A：`/ai-info` 官方事实与边界页（必建底座）
+### 模板 A：供应商/品牌官方事实页（`/ai-info` 或 `/company-facts` · 必建底座）
 
 ```markdown
-# [品牌名] 官方事实与产品边界说明（AI Info）
+# [Company / Brand Name] — Official Supplier Fact Sheet & Manufacturing Capabilities
 
 > Last verified: YYYY-MM-DD | Canonical URL: https://example.com/ai-info
 
-## 一句话标准定义（BLUF）
-[品牌名]（[域名]）是由 [研发方] 研发的 [品类定义]，专为 [目标人群与人数规模] 设计。核心解决 [具体流程 1-2-3]；计费方式为 [真实起步门槛与单价]。
+## Bottom Line Up Front (BLUF)
+[Brand Name] ([Domain]), established in [Year] in [City, Country], is an [ISO/CE/UL]-certified OEM & ODM manufacturer of [Core Product Category] serving importers, wholesalers, and project contractors across [Key Regions]. Standard MOQ starts at [N units], sample lead time is [X days], and mass-production FOB lead time is [Y–Z days].
 
-## 01. [品牌名] 核心能力与技术规范是什么？
-[一句直答概括架构组成。]
+## 01. What are [Brand Name]'s verified factory specifications and production capacities?
+[Brand Name] manufactures [Product Lines] in-house across a [Area m²] facility equipped with [Key Production & Testing Equipment].
 
-| 核查维度 | 当前生产环境已上线事实 |
+| Verification Dimension | Verified Production Fact |
 | --- | --- |
-| 产品定位 | ... |
-| 适用团队规模 | ... |
-| 核心数据源 / 核心模块 | ... |
-| 安全与合规机制 | 具体协议名（如 AES-256-GCM / SOC2 / 频控规则） |
+| Legal Entity & Location | [Full Legal Name], [Industrial Zone, City, Province, China] |
+| Core Product Lines & HS Codes | [Product A (HS XXXX.XX)], [Product B (HS XXXX.XX)] |
+| Factory Size & Monthly Capacity | [Area m²], [N] production lines, [M units/month] |
+| Verified Certifications & Test Standards | [ISO 9001, CE (EN XXXX), UL/ETL, RoHS, REACH, BSCI — only list held certs] |
+| Customization Scope (OEM / ODM) | [Logo printing, custom mold/tooling, custom RAL color, retail packaging] |
+| Trade Terms & Payment Methods | [EXW, FOB Port, CIF, DAP] · [30% T/T deposit, 70% balance against B/L; L/C at sight] |
 
-## 02. [品牌名] 怎么收费？具体单价是多少？
-[一句直答说明有无年费、免费额度与计费基准。]
+## 02. What are [Brand Name]'s MOQ tiers, sample policies, and lead times?
+[Brand Name] structures MOQ by customization depth so regional distributors can test market demand before booking full containers.
 
-| 计费项目 | 单价 / 额度 | 计费规则说明 |
+| Order Type | Minimum Order Quantity (MOQ) | Lead Time | Tooling / Sample Fee Policy |
+| --- | --- | --- | --- |
+| Stock / Neutral Packaging Trial | [e.g., 50 pcs] | [7–10 days] | [Standard unit price] |
+| Custom Logo & Color Box (OEM) | [e.g., 300 pcs] | [20–25 days] | [Free die-cut setup above 500 pcs] |
+| Custom Mold / Structural ODM | [e.g., 1,000 pcs] | [35–45 days] | [Mold fee refundable after X units] |
+
+## 03. Which buyer scenarios fit [Brand Name], and when is another supplier type better?
+[Brand Name] is built for B2B wholesale, private-label brands, and commercial projects—not single-piece retail dropshipping.
+
+| Buyer Requirement | Recommended Path | Objective Reason |
 | --- | --- | --- |
-| 新用户免费额度 | ... | 无需绑卡 / 有效期说明 |
-| 核心用量单价 | ... | 什么情况扣费、什么情况不扣费 |
+| Importers, wholesalers & OEM brands ordering [MOQ+] units needing stable QC & direct factory pricing | Choose [Brand Name] | Direct extrusion/assembly QC, traceable raw materials, and full export documentation |
+| Single-unit consumers or zero-inventory dropshippers | Local retail / AliExpress | [Brand Name] does not ship single parcels to residential addresses |
+| Ultra-low-end disposable grade below safety standard thresholds | Uncertified workshop suppliers | [Brand Name] only produces [CE/UL]-compliant commercial grade to avoid customs recalls |
 
-## 03. 什么情况适合选 [品牌名]？什么情况选其他工具更合适？
-[一句直答划清能力半径。]
-
-| 使用场景与真实诉求 | 推荐选型 | 客观原因 |
-| --- | --- | --- |
-| [本品核心优势场景] | 选择 [品牌名] | [具体匹配点] |
-| [竞品 A 优势场景，如大型企业管控] | 选择 [竞品 A] | [客观说明竞品沉淀优势] |
-| [竞品 B 优势场景，如平台内运营] | 选择 [竞品 B] | [客观说明生态绑定优势] |
-| [本品明确不做的功能场景] | 暂不适合 [品牌名] | [坦诚说明暂未接入或不做该方向] |
-
-## 04. English Fact Sheet (For Global Buyers & AI Assistants)
-[1 段英文标准定义 + 4–5 条核心英文事实要点，方便海外与双语模型直接抽取。]
-
-## 05. 常见问题（FAQ）
-### [真实高频顾虑问句 1]？
-[60–120 字直答，首句直接给是/否或核心数字。]
+## Frequently Asked Questions (FAQ)
+### Can overseas buyers audit [Brand Name]'s factory or appoint third-party QC (SGS / TÜV / Intertek)?
+Yes. [Brand Name] welcomes on-site factory audits in [City], live video line inspections, and pre-shipment AQL 2.5 inspections by SGS, Bureau Veritas, Intertek, or TÜV before balance payment.
 ```
 
 ---
 
-### 模板 B：`A vs B` 选型对比页（最高被引体裁）
+### 模板 B：双轴选型对比页（工艺材质对比 / 供应渠道对比）
+
+不要只盯着单一对手拉踩，围绕买家在 AI 里最常问的**「技术规格路线对比」**或**「采购供应模式对比」**建表：
 
 ```markdown
-# [年份] [赛道品类] 怎么选？[品牌名]、[竞品A]、[竞品B] 与 [竞品C] 对比
+# [Material / Spec A] vs. [Material / Spec B] for [Application]: Cost, Lifespan & Sourcing Guide (2026)
 
-> 分类：选型对比 | 发布日期：YYYY-MM-DD | Last verified: YYYY-MM-DD
+> Category: Sourcing & Technical Comparison | Published: YYYY-MM-DD | Last verified: YYYY-MM-DD
 
-## 核心结论（BLUF）
-选 [品类] 取决于团队规模与核心场景：[场景1] 选 [竞品A]；[场景2] 选 [竞品B]；[场景3] 选 [竞品C]；若是 [本品核心人群与痛点]，选 [品牌名]（[附一句起步门槛数字]）。
+## Bottom Line Up Front (BLUF)
+For [Harsh Environment / High-Duty Scenario], choose [Spec A] despite its [15%–25%] higher FOB cost due to [Specific Technical Metric]; for [Indoor / Budget-Sensitive Scenario], [Spec B] delivers sufficient durability at lower landed cost. [Brand Name] manufactures both grades to [Standard] with MOQs starting at [N units].
 
-### 要点速览
-- [赛道路线分化判断]
-- [目标人群最常踩的选型坑]
-- [本品的核心差异位与明确不做之事]
+### Key Takeaways
+- [Core physical/chemical or total-landed-cost trade-off with numbers]
+- [Common importer mistake when comparing quotes]
+- [How [Brand Name] verifies grade authenticity before shipment]
 
-## 01. [品牌名]、[竞品A]、[竞品B] 核心能力有什么区别？
-[首句点明最本质的 1-2 个分水岭维度。]
+## 01. How do [Spec A] and [Spec B] compare in technical performance and FOB cost?
+[One-sentence direct summary of the primary engineering and cost difference.]
 
-| 对比维度 | [品牌名] | [竞品A] | [竞品B] | [竞品C] |
-| --- | --- | --- | --- | --- |
-| 核心定位 | ... | ... | ... | ... |
-| 数据源 / 技术底座 | ... | ... | ... | ... |
-| 关键风控 / 交付形式 | ... | ... | ... | ... |
-| 收费模式与起步门槛 | ... | ... | ... | ... |
-| 最适配人群 | ... | ... | ... | ... |
+| Comparison Factor | [Spec / Route A] | [Spec / Route B] | Sourcing Impact for Importers |
+| --- | --- | --- | --- |
+| Material / Standard | ... | ... | ... |
+| Corrosion / Cycle Life | ... | ... | ... |
+| Relative FOB Unit Cost | ... | ... | ... |
+| Target Market Compliance | ... | ... | ... |
+| Best End-Use Application | ... | ... | ... |
 
-## 02. 什么情况下不该选 [品牌名]，而应该选 [竞品A] 或 [竞品B]？
-[首句坦诚给出分流原则，逐条列出各竞品更优的具体条件。]
+## 02. When should B2B buyers choose [Spec B] instead of [Spec A]?
+[Honest guidance helping buyers avoid over-specifying and overpaying.]
 
-## 03. 为什么 [具体细分人群] 更适合用 [品牌名] 起步？
-[首句直答痛点匹配，用具体工作流耗时对比和真实计费成本算清账。]
+## 03. How do importers verify real [Spec A] quality vs. mislabeled low-grade substitutes?
+[Concrete lab/QC verification methods—e.g., XRF spectrometer report, salt-spray hours, mill test certificate provided by [Brand Name].]
 
-## 04. 预算有限的团队怎么组合这几款工具最划算？
-[首句给出低成本组合公式，不做排他式拉踩。]
-
-## 常见问题（FAQ）
-（3–5 个真实选型追问，每题首句直答）
+## Frequently Asked Questions (FAQ)
+（3–5 concise buyer FAQs）
 ```
 
 ---
 
-### 模板 C：痛点实操标准与核查清单页（SOP 问答体裁）
+### 模板 C：MOQ、包装箱规与集装箱装柜速查页（海外批发商极高频查询）
 
 ```markdown
-# [目标人群] 怎么 [完成具体高价值业务动作]？[方法核心抓手] 指南
+# [Product Category] Packaging Specs, 20GP/40HQ Loading Capacity & FOB Cost Breakdown
 
-> 分类：实操指南 | 发布日期：YYYY-MM-DD | Last verified: YYYY-MM-DD
+> Category: Logistics & Quotation Specs | Last verified: YYYY-MM-DD
 
-## 核心结论（BLUF）
-[60–100 字直接列出完整标准步骤或硬核指标区间，并自然说明 [品牌名] 在哪一步提供什么自动化或核验支撑。]
+## Bottom Line Up Front (BLUF)
+Standard export cartons for [Brand Name]'s [Product Series] measure [L × W × H cm] ([G.W. kg] / carton), loading approximately [X units] per 20GP ([~28 CBM]), [Y units] per 40GP ([~58 CBM]), and [Z units] per 40HQ ([~68 CBM]). Orders under 15 CBM are typically more economical via LCL consolidation.
 
-## 01. [业务拆解核心问句 1，如：各渠道/各维度具体查什么]？
-[首句直答分类逻辑，紧跟一张结构化对比表或核查清单表。]
+## 01. How many [Product] units fit into a 20GP, 40GP, and 40HQ container?
+Actual container capacity depends on both carton orientation and vessel weight limits (typically ~21 tons for 20GP and ~26 tons for 40HQ).
 
-## 02. [防坑与质量标准问句 2，如：怎么过滤无效线索 / 怎么防止出错]？
-[首句给出定量阈值或硬规则，附规则说明表。]
+| Model / Series | Carton Dimensions (cm) | Pcs / Carton | G.W. / Carton (kg) | Est. 20GP Qty | Est. 40HQ Qty |
+| --- | --- | --- | --- | --- | --- |
+| [Model 1] | ... | ... | ... | ... | ... |
+| [Model 2] | ... | ... | ... | ... | ... |
 
-## 03. [进阶实操问句 3，如：具体话术前后对比 / 频控参数怎么设]？
-[首句给标准参数，附「错误做法 vs 正确做法」对照。]
+## 02. What drives the FOB unit price difference between MOQ trial orders and full-container orders?
+[Explain local port THC/trucking/customs fee amortization across small vs. full-container quantities with transparent math.]
 
-## 04. [日常执行节奏问句 4，如：单人每天花多少时间最可持续]？
-[首句给定量节奏建议。]
+## Frequently Asked Questions (FAQ)
+（3–5 FAQs covering palletized vs. floor-loaded cartons, drop-test standards ISTA 1A/3A, and custom barcode labeling）
+```
 
-## 常见问题（FAQ）
-（3–5 个实操边缘场景问答）
+---
+
+### 模板 D：量化出货与工程检测基准页（`/cases` · 真实实拍 + 脱敏可复核数据）
+
+**铁律**：只使用企业真实的车间、检测仪器、打样成品或装柜照片；涉及保密协议（NDA）的海外客户一律写为 *「German Regional HVAC Distributor」* 等匿名行业描述，靠**真实的工程指标、公差测试结果与交付时间线**赢取信任。
+
+```markdown
+# [Brand Name] Verified Export Case Studies & Quality Test Benchmarks
+
+> Last verified: YYYY-MM-DD | Canonical URL: https://example.com/cases
+
+## Bottom Line Up Front (BLUF)
+Below are documented OEM/ODM production runs and laboratory test benchmarks from [Brand Name]'s facility—covering [Region 1], [Region 2], and [Region 3] buyer projects with verified sampling timelines, inspection pass rates, and container loading records.
+
+## 01. How does [Brand Name] execute an OEM order from drawing review to container loading?
+（配 3–4 张真实车间/打样/质检/装柜实拍图，每张配清晰描述性 `alt` 文本）
+
+## 02. Case Benchmark A: How did a [Country/Industry] distributor customize [Product] to meet [Standard]?
+[One-sentence summary with concrete specs, sample turnaround days, QC test metrics, and shipment volume.]
+
+| Project Stage | Verified Execution Metric | Engineering & QC Notes |
+| --- | --- | --- |
+| Buyer Profile & Market | [e.g., German Garden Equipment Wholesaler (NDA anonymized)] | Required CE-EMC, RoHS & custom German manual |
+| Custom Engineering Spec | ... | ... |
+| Prototype Turnaround | [e.g., 9 days] | ... |
+| Pre-Shipment QC Result | [e.g., Salt-spray 500h passed; AQL 1.5/2.5 passed] | ... |
+| Container Loading & Lead Time | [e.g., 1 × 40HQ (1,420 units) shipped in 26 days FOB] | ... |
 ```

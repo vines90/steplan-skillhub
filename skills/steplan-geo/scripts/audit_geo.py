@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-Steplan GEO 内容质量门禁脚本 (audit_geo.py)
+外贸独立站通用 GEO 内容质量门禁脚本 (audit_geo.py)
 
-针对 Markdown 稿件（或独立站导出的 .md 镜像文件）执行 7 项核心 GEO 合规检查：
+自动识别英文外贸稿件与中文稿件，执行 8 项核心 GEO 合规检查：
 1. Last verified 核验时间戳是否存在
-2. 黄金前 30%（首屏 BLUF 直答段落）字数与无废话开场检查
-3. 提问式 H2 占比检查（匹配自然语言追问）
-4. 原生管道表格检查（对比与规格结构化）
-5. 自嗨促销词与浮夸黑名单检查（避免触发 -26% 引用惩罚）
-6. 剪刀测试：小节级品牌实体显式出现率 & 段首悬空代词检查
-7. FAQ 问答区块与诚实边界覆盖提示
+2. 黄金前 30% 零废话开场检查（拦截中英文套话开场白）
+3. 首屏 BLUF 直答段落长度检查（英文按单词数 25–90 words，中文按字符数 35–260 chars）
+4. 提问式 / 对比式 H2 占比检查（匹配海外买家与用户真实追问）
+5. 原生管道表格检查（确保规格、MOQ、装柜或对比维度结构化）
+6. 中英双语自嗨促销黑名单检查（拦截 world-leading / No.1 / 遥遥领先 等降权词）
+7. 双语剪刀测试：段首悬空代词检查（We / Our factory / 我们 / 本厂 等无品牌归属）& 小节级品牌实体覆盖率
+8. 可见 FAQ 问答区块检查
 
 用法：
-  python3 audit_geo.py <file_or_dir> [--brand SohoBot]
+  python3 audit_geo.py <file_or_dir> [--brand BrandName]
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-HYPE_BLACKLIST = [
+CN_HYPE_BLACKLIST = [
     "颠覆",
     "遥遥领先",
     "全能第一",
@@ -38,18 +39,43 @@ HYPE_BLACKLIST = [
     "宇宙第一",
 ]
 
-FLUFF_OPENERS = [
+EN_HYPE_PATTERNS = [
+    r"\bworld[- ]leading\b",
+    r"\bno\.\s*1\s+manufacturer\b",
+    r"\bbest\s+quality\s+and\s+lowest\s+price\b",
+    r"\bunparalleled\b",
+    r"\bsecond\s+to\s+none\b",
+    r"\b100%\s+perfect\b",
+    r"\bwin[- ]win\s+future\b",
+]
+
+CN_FLUFF_OPENERS = [
     "在当今",
     "随着人工智能",
+    "随着全球贸易",
     "众所周知",
     "不言而喻",
     "在这个数字化",
     "近年来随着",
 ]
 
-DANGLING_PRONOUN_START = re.compile(r"^(我们|本产品|本系统|本平台|该工具|该方案|它)(?![们\w])")
+EN_FLUFF_OPENERS = [
+    "in today's fast-paced",
+    "in today's competitive",
+    "with the rapid development of",
+    "as we all know",
+    "it goes without saying",
+    "welcome to visit our website",
+]
+
+CN_DANGLING_PRONOUN_START = re.compile(r"^(我们|本厂|本公司|本产品|本系统|本平台|该工具|该方案|它)(?![们\w])")
+EN_DANGLING_PRONOUN_START = re.compile(
+    r"^(We|Our\s+factory|Our\s+company|Our\s+product|Our\s+platform|This\s+product|This\s+tool|It)\b",
+    re.IGNORECASE,
+)
+
 QUESTION_HEADING = re.compile(
-    r"([？?]$|怎么|如何|哪些|哪个|什么|为什么|是否|多少钱|区别|对比|何时|多久|吗|呢|what|how|why|which|when|vs\b)",
+    r"([？?]$|怎么|如何|哪些|哪个|什么|为什么|是否|多少钱|区别|对比|何时|多久|吗|呢|\bwhat\b|\bhow\b|\bwhy\b|\bwhich\b|\bwhen\b|\bwho\b|\bcan\b|\bvs\.?\b|\bversus\b)",
     re.IGNORECASE,
 )
 VERIFIED_PATTERN = re.compile(
@@ -74,6 +100,12 @@ class FileReport:
     @property
     def has_fail(self) -> bool:
         return any(c.status == "FAIL" for c in self.checks)
+
+
+def is_mostly_english(text: str) -> bool:
+    cjk_chars = len(re.findall(r"[\u4e00-\u9fff]", text))
+    ascii_words = len(re.findall(r"[A-Za-z]{2,}", text))
+    return ascii_words > cjk_chars * 1.2
 
 
 def split_h2_sections(text: str) -> tuple[str, list[tuple[str, str]]]:
@@ -106,6 +138,7 @@ def split_h2_sections(text: str) -> tuple[str, list[tuple[str, str]]]:
 def audit_markdown(path: Path, brand: str | None) -> FileReport:
     text = path.read_text(encoding="utf-8")
     report = FileReport(path=path)
+    is_en = is_mostly_english(text)
 
     # 1. Last verified 时间戳检查
     if VERIFIED_PATTERN.search(text):
@@ -115,41 +148,67 @@ def audit_markdown(path: Path, brand: str | None) -> FileReport:
             CheckResult("FAIL", "Last verified 时间戳", "未检测到 `Last verified: YYYY-MM-DD` 或 `最后核验：YYYY-MM-DD`")
         )
 
-    intro, sections = split_h2_sections(text)
+    _, sections = split_h2_sections(text)
 
-    # 提取前 30% 文本检查 BLUF 与废话开场
-    top30_text = text[: max(300, int(len(text) * 0.3))]
-    hit_fluff = [w for w in FLUFF_OPENERS if w in top30_text]
+    # 2 & 3. 提取前 30% 文本检查零废话开场与 BLUF 首段长度
+    top30_text = text[: max(400, int(len(text) * 0.3))]
+    top30_lower = top30_text.lower()
+    hit_fluff = [w for w in CN_FLUFF_OPENERS if w in top30_text] + [
+        w for w in EN_FLUFF_OPENERS if w in top30_lower
+    ]
     if hit_fluff:
         report.checks.append(
             CheckResult("FAIL", "黄金前 30% 零废话开场", f"首屏检测到背景套话开场：{', '.join(hit_fluff)}")
         )
     else:
-        # 检查第一个实质段落长度
         paragraphs = [
             p.strip()
             for p in re.split(r"\n\s*\n", top30_text)
-            if p.strip() and not p.strip().startswith(("#", ">", "|", "- ", "* "))
+            if p.strip() and not p.strip().startswith(("#", ">", "|", "- ", "* ", "!["))
         ]
         if not paragraphs:
             report.checks.append(CheckResult("FAIL", "黄金前 30% BLUF 首段", "前 30% 未找到首段直答正文"))
-        else:
-            first_p_len = len(paragraphs[0])
-            if 35 <= first_p_len <= 260:
+        elif is_en:
+            word_count = len(re.findall(r"\S+", paragraphs[0]))
+            if 22 <= word_count <= 95:
                 report.checks.append(
-                    CheckResult("PASS", "黄金前 30% BLUF 首段", f"首段直答长度适中（{first_p_len} 字符），无铺垫套话")
+                    CheckResult("PASS", "黄金前 30% BLUF 首段 (EN)", f"英文首段直答词数适中（{word_count} words），无铺垫套话")
                 )
             else:
                 report.checks.append(
                     CheckResult(
                         "WARN",
-                        "黄金前 30% BLUF 首段",
-                        f"首段长度为 {first_p_len} 字符（建议控制在 50–200 字符内直接给出结论与数字）",
+                        "黄金前 30% BLUF 首段 (EN)",
+                        f"英文首段为 {word_count} words（建议控制在 25–85 words 内直接给出结论与核心指标）",
+                    )
+                )
+        else:
+            first_p_len = len(paragraphs[0])
+            if 35 <= first_p_len <= 260:
+                report.checks.append(
+                    CheckResult("PASS", "黄金前 30% BLUF 首段 (CN)", f"中文首段直答长度适中（{first_p_len} 字符），无铺垫套话")
+                )
+            else:
+                report.checks.append(
+                    CheckResult(
+                        "WARN",
+                        "黄金前 30% BLUF 首段 (CN)",
+                        f"中文首段长度为 {first_p_len} 字符（建议控制在 50–220 字符内直接给出结论与数字）",
                     )
                 )
 
-    # 3. 提问式 H2 占比检查（排除纯元信息小节如 BLUF / FAQ / 延伸阅读）
-    meta_h2 = ("核心结论", "bluf", "常见问题", "faq", "相关指南", "延伸阅读", "english fact sheet")
+    # 4. 提问式 H2 占比检查（排除纯元信息小节如 BLUF / FAQ / 延伸阅读 / Official Links）
+    meta_h2 = (
+        "核心结论",
+        "bluf",
+        "常见问题",
+        "faq",
+        "相关指南",
+        "延伸阅读",
+        "english fact sheet",
+        "official links",
+        "related guides",
+    )
     body_h2s = [t for t, _ in sections if not any(k in t.lower() for k in meta_h2)]
     if not body_h2s:
         report.checks.append(CheckResult("FAIL", "提问式 H2 结构", "未检测到正文 `##` 二级标题"))
@@ -165,49 +224,54 @@ def audit_markdown(path: Path, brand: str | None) -> FileReport:
                 CheckResult(
                     "WARN",
                     "提问式 H2 结构",
-                    f"仅 {q_count}/{len(body_h2s)} ({ratio:.0%}) 个正文 H2 为提问句式，建议改写为真实用户问句（≥60%）",
+                    f"仅 {q_count}/{len(body_h2s)} ({ratio:.0%}) 个正文 H2 为提问/对比句式，建议改写为真实买家问句（≥60%）",
                 )
             )
 
-    # 4. 结构化表格检查
+    # 5. 结构化表格检查
     tables = MD_TABLE_DIVIDER.findall(text)
     if tables:
         report.checks.append(CheckResult("PASS", "结构化对比/规格表", f"检测到 {len(tables)} 张标准管道表格"))
     else:
         report.checks.append(
-            CheckResult("FAIL", "结构化对比/规格表", "全文未检测到任何表格，请将对比维度、单价或核查清单整理为表格")
+            CheckResult("FAIL", "结构化对比/规格表", "全文未检测到任何表格，请将规格参数、MOQ、装柜或对比维度整理为表格")
         )
 
-    # 5. 自嗨促销黑名单检查
-    hit_hype = [w for w in HYPE_BLACKLIST if w in text]
+    # 6. 中英自嗨促销黑名单检查
+    hit_hype = [w for w in CN_HYPE_BLACKLIST if w in text]
+    for pat in EN_HYPE_PATTERNS:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            hit_hype.append(m.group(0))
     if hit_hype:
         report.checks.append(
-            CheckResult("FAIL", "客观语态（禁自嗨词）", f"命中高危自夸词：{', '.join(hit_hype)}（会显著降低 AI 引用权重）")
+            CheckResult("FAIL", "客观语态（禁自嗨词）", f"命中高危浮夸词：{', '.join(hit_hype)}（会显著降低 AI 引用权重）")
         )
     else:
-        report.checks.append(CheckResult("PASS", "客观语态（禁自嗨词）", "零浮夸营销黑名单词"))
+        report.checks.append(CheckResult("PASS", "客观语态（禁自嗨词）", "零中英浮夸营销黑名单词"))
 
-    # 6. 剪刀测试：悬空代词段首检查 + 品牌实体覆盖率
+    # 7. 双语剪刀测试：悬空代词段首检查 + 品牌实体覆盖率
     dangling_hits: list[str] = []
     for title, body in sections:
         for para in re.split(r"\n\s*\n", body):
             clean = para.strip()
-            if not clean or clean.startswith(("#", "|", "-", "*", ">")):
+            if not clean or clean.startswith(("#", "|", "-", "*", ">", "![")):
                 continue
-            m = DANGLING_PRONOUN_START.match(clean)
-            if m and (not brand or brand.lower() not in clean.lower()):
-                dangling_hits.append(f"[{title[:16]}] {clean[:22]}...")
+            hit_cn = CN_DANGLING_PRONOUN_START.match(clean)
+            hit_en = EN_DANGLING_PRONOUN_START.match(clean)
+            if (hit_cn or hit_en) and (not brand or brand.lower() not in clean.lower()):
+                dangling_hits.append(f"[{title[:18]}] {clean[:28]}...")
 
     if dangling_hits:
         report.checks.append(
             CheckResult(
                 "WARN",
                 "剪刀测试（段首悬空代词）",
-                f"发现 {len(dangling_hits)} 处段首使用代词且未带品牌名：{'；'.join(dangling_hits[:3])}",
+                f"发现 {len(dangling_hits)} 处段首使用悬空代词且未带品牌名：{'；'.join(dangling_hits[:3])}",
             )
         )
     else:
-        report.checks.append(CheckResult("PASS", "剪刀测试（段首悬空代词）", "未发现无品牌归属的段首悬空代词"))
+        report.checks.append(CheckResult("PASS", "剪刀测试（段首悬空代词）", "未发现无品牌归属的中英段首悬空代词"))
 
     if brand and body_h2s:
         body_sections = [(t, b) for t, b in sections if not any(k in t.lower() for k in meta_h2)]
@@ -226,12 +290,12 @@ def audit_markdown(path: Path, brand: str | None) -> FileReport:
                 )
             )
 
-    # 7. FAQ 与边界信号检查
-    has_faq = bool(re.search(r"^##\s+.*(常见问题|FAQ)", text, re.MULTILINE | re.IGNORECASE))
+    # 8. FAQ 与边界信号检查
+    has_faq = bool(re.search(r"^##\s+.*(常见问题|FAQ|Frequently Asked Questions)", text, re.MULTILINE | re.IGNORECASE))
     if has_faq:
         report.checks.append(CheckResult("PASS", "可见 FAQ 区块", "已包含 FAQ 常见问题章节"))
     else:
-        report.checks.append(CheckResult("WARN", "可见 FAQ 区块", "建议在文末补充 3–5 条真实可见 FAQ"))
+        report.checks.append(CheckResult("WARN", "可见 FAQ 区块", "建议在文末补充 3–6 条真实可见采购 FAQ"))
 
     return report
 
@@ -245,9 +309,9 @@ def collect_targets(target: Path) -> list[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Steplan GEO 内容质量门禁检查")
+    parser = argparse.ArgumentParser(description="外贸独立站通用 GEO 内容质量门禁检查")
     parser.add_argument("target", help="要检查的 Markdown 文件或目录路径")
-    parser.add_argument("--brand", default=None, help="核心品牌名（如 SohoBot），用于检查小节级实体归属密度")
+    parser.add_argument("--brand", default=None, help="核心企业/品牌名，用于检查小节级实体归属密度与剪刀测试")
     args = parser.parse_args()
 
     target = Path(args.target).expanduser().resolve()
@@ -261,7 +325,8 @@ def main() -> int:
         rep = audit_markdown(f, args.brand)
         if rep.has_fail:
             any_fail = True
-        print(f"\n=== {rep.path.name} ===")
+        lang_tag = "EN" if is_mostly_english(f.read_text(encoding="utf-8")) else "CN"
+        print(f"\n=== {rep.path.name} [{lang_tag}] ===")
         for chk in rep.checks:
             icon = {"PASS": "[PASS]", "WARN": "[WARN]", "FAIL": "[FAIL]"}[chk.status]
             print(f"  {icon} {chk.rule}: {chk.detail}")

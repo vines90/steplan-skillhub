@@ -22,7 +22,7 @@
 | [steplan-brand](skills/steplan-brand/SKILL.md) | 品牌视觉规范与资源包：标志全套文件、色彩、字体（含各软件字体坑）、图形元素、版式与文案口径；附 tokens.css / tokens.json、PPT 模板、标志导出脚本 | 「我们的品牌色 / logo 怎么用」「导出 512px 的头像」 |
 | [steplan-wechat](skills/steplan-wechat/SKILL.md) | 按 Steplan 品牌 VI 排公众号文章，生成可一键复制到公众号编辑器的预览页。内置 5 套模板：实战干货、深度观点、案例战报、阶梯周刊、招募发布 | 「用阶梯模板排这篇」「排一期阶梯周刊」 |
 | [steplan-poster](skills/steplan-poster/SKILL.md) | 按 Steplan VI 出海报 PNG：课程海报（大纲、讲师、报名二维码，长图 + 9:16）、活动招生、产品推广、金句 / 数据、公众号与小红书封面；品牌字体内置 | 「做一张训练营海报」「出一套公众号封面」 |
-| [steplan-geo](skills/steplan-geo/SKILL.md) | 独立站与 SaaS 官网 GEO（AI 搜索优化）内容创作与工程落地：规划 `/ai-info` 事实与边界页、选型对比榜、实操问答页，落实黄金前 30% BLUF 直答、零悬空代词、原生表格、诚实分流，配静态 HTML + 纯 Markdown 双轨路由与 `audit_geo.py` 门禁脚本 | 「为网站写 GEO 内容」「做 `/ai-info` 和选型对比页让 AI 推荐」 |
+| [steplan-geo](skills/steplan-geo/SKILL.md) | B2B 外贸独立站与出海官网通用 GEO（AI 搜索优化）诊断、内容与工程落地：含基线排雷（旧域名 301、去口号化 H1、消灭死图参数表与隐藏 Tab）、供应商/产品事实底座（`/ai-info`）、双轴选型对比、MOQ/箱规/装柜速查、量化出货与检测案例（`/cases`），配静态 HTML + 纯 Markdown 双轨路由、多语种 `hreflang`、`Product/Organization` Schema 与中英双语 `audit_geo.py` 门禁脚本 | 「为这个外贸独立站做 GEO 优化」「写供应商 `/ai-info`、材质对比页与装柜指南让海外买家在 AI 里搜到」 |
 | [independent-site-builder](skills/independent-site-builder/SKILL.md) | B2B 外贸独立站差异化建站全流程：市场调研与竞品 IA → 按产品类别 / 目标市场 / 买家角色推导设计方向（`design-matrix.md`）→ 品牌命名 → AI 批量出图（`gen_images.py`）→ Next.js + Tailwind 内容与组件 → SEO（metadata / JSON-LD / sitemap / robots，`seo-checklist.md`）→ Resend 询盘表单 → Vercel 部署与交付清单。含中文路径 Turbopack panic、国内 npm / 字体网络等实际踩坑解法 | 「开发一个 XXX 的 B2B 外贸独立站」「做一个 XXX 行业的出海站」「再做一个独立站，风格要完全不同」 |
 
 ## 安装
